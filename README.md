@@ -119,7 +119,10 @@ node2  | 18:23:33 | [Node httpx] HTTP Request: POST http://node3:8000/coordinato
    ```
 4. **Observe & Answer:**
    * How many separate elections took place during step 3? Why?
-
+## During step 3 two new elections were made, first one was when reintroducing node6, and node6 won the election, and a second election was made at reintroducing node7. The algorithm keeps track of all active_nodes and when a new node is entered, it has to ping the leader for a health check.
+        # Kick off an election so a new/restarted node integrates into the cluster
+        await start_election(reason="Node started/joined")
+Especially this line of code in app lifespan triggers a new election every time when a new node is entered. The purpose is for all nodes to aknowledge the new node that entered the cluster 
 ---
 
 ### Exercise 2: Message Complexity & Simultaneous Elections
