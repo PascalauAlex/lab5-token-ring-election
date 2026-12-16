@@ -141,6 +141,12 @@ Especially this line of code in app lifespan triggers a new election every time 
    * Rebuild and run `docker compose up --build -d`.
 4. **Observe & Answer:**
    * What happens when all 7 nodes initiate an election simultaneously?
+# each node starts exactly one election when it boots. docker compose up starts all 7 nodes at the same time, so you get 7 elections. The existing nodes don't start a new election when another node appears; they just forward the token.
+
+All 7 nodes log Starting ELECTION (Node started/joined): nodes 7, 4 and 3 right away, then 6, 1, 2 and 5.
+Every one of them gets its token back (ELECTION token returned!) and starts its own COORDINATOR round.
+That's 7 elections × (7 ELECTION hops + 7 COORDINATOR hops) = 98 HTTP requests. A single election would have reached the same result with 14.
+All of them still pick Node 7, because each one takes the max over the same set of live nodes. So safety holds; the problem is cost: O(n²) messages when everyone starts at once.
    * How many `ELECTION` and `COORDINATOR` messages circulate around the ring in the worst case for N nodes?
    * **Bonus:** How could you modify `receive_election()` in `node.py` so that a node drops or suppresses redundant election tokens if a higher-ID election is already active?
 
