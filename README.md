@@ -88,7 +88,29 @@ Expected output:
    ```
 2. **Observe & Answer:**
    * Which node detected the failure first?
+** LOG **
+node2  | 18:23:31 | [Node httpx] HTTP Request: GET http://node7:8000/health "HTTP/1.1 200 OK"
+node6  | 18:23:31 | [Node httpx] HTTP Request: GET http://node7:8000/health "HTTP/1.1 200 OK"
+node6 exited with code 0
+node7 exited with code 0
+node3  | 18:23:33 | [Node 3] Leader Node 7 stopped responding!
+node3  | 18:23:33 | [Node 3] Starting ELECTION (Leader Node 7 failed). Passing token with IDs: [3]
+node4  | 18:23:33 | [Node 4] Received ELECTION token -> forwarding IDs [3, 4]
+node5  | 18:23:33 | [Node 5] Received ELECTION token -> forwarding IDs [3, 4, 5]
+node1  | 18:23:33 | [Node 1] Received ELECTION token -> forwarding IDs [3, 4, 5, 1]
+node2  | 18:23:33 | [Node 2] Received ELECTION token -> forwarding IDs [3, 4, 5, 1, 2]
+node3  | 18:23:33 | [Node 3] ELECTION token returned! Active nodes: [3, 4, 5, 1, 2] -> New LEADER is Node 5
+node4  | 18:23:33 | [Node 4] Acknowledged new LEADER: Node 5. Forwarding announcement...
+node5  | 18:23:33 | [Node 5] Acknowledged new LEADER: Node 5. Forwarding announcement...
+node1  | 18:23:33 | [Node 1] Acknowledged new LEADER: Node 5. Forwarding announcement...
+node2  | 18:23:33 | [Node 2] Acknowledged new LEADER: Node 5. Forwarding announcement...
+node3  | 18:23:33 | [Node 3] COORDINATOR announcement completed full ring. Leader confirmed: Node 5
+node2  | 18:23:33 | [Node httpx] HTTP Request: POST http://node3:8000/coordinator "HTTP/1.1 200 OK"
+# The node that aknowledged first was the one that was next in order ( and has the 'token') - Here node 3
+
    * Which node was elected as the new leader, and what was the exact sequence of IDs inside the `active_ids` list when the token returned to the initiator?
+# The node that was elected as as the new leader was node 5, the following nodes as the rings progress got the voting token and they were added to the active_ids list as they responded. [3, 4, 5, 1, 2] 
+
 3. Now restart `node6` first, wait 5 seconds, and then restart `node7`:
    ```bash
    docker start node6
