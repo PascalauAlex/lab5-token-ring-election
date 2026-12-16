@@ -2,6 +2,8 @@ services:
   node1:
     build: .
     container_name: node1
+    ports:
+      - "8000:8000"
     environment:
       - NODE_ID=1
       - TOTAL_NODES=7

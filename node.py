@@ -162,6 +162,9 @@ async def lifespan(app: FastAPI):
     async def startup_trigger():
         # Stagger startup delay by NODE_ID * 0.2s so nodes don't all start elections at the exact same millisecond
         await asyncio.sleep(2 + (NODE_ID * 0.2))
+
+        # Start all nodes election right up instead of a backoff
+        # await asyncio.sleep(2)
         # Kick off an election so a new/restarted node integrates into the cluster
         await start_election(reason="Node started/joined")
 
